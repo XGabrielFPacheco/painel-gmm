@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Painel de Métricas – GMM Conservação de Vias Urbanas</title>
+<style>
+:root{--side:#285572;--side2:#1f4660;--ink:#1d3f55;--acc:#4f7a93;--acc2:#a9c3d3;--bg:#cfe3ee;--card:#f5fafd;--line:#dbe8ef;--mu:#6b8493;--warm:#c8845f;--ok:#3d8b6f;--neg:#b3261e}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:"Nunito","Segoe UI",Arial,sans-serif;background:linear-gradient(#cfe3ee,#5d8aa6);color:var(--ink);padding:22px}
+.frame{display:flex;max-width:1400px;margin:0 auto;background:var(--bg);border:5px solid #0c1c26;border-radius:18px;overflow:hidden;min-height:calc(100vh - 44px)}
+/* sidebar */
+aside{width:200px;background:var(--side);color:#fff;display:flex;flex-direction:column;flex:none}
+.brand{background:var(--side2);padding:22px 14px 26px;text-align:center;border-bottom-right-radius:46px}
+.logo{width:64px;height:64px;border-radius:50%;background:#e4eff5;margin:0 auto 10px;display:grid;place-items:center;border:3px solid #7fa4b9;color:var(--side);font-size:26px;font-weight:800}
+.brand b{display:block;font-size:13px}.brand small{font-size:9px;color:#b9d0dc}
+nav{padding:16px 0 0 12px;display:flex;flex-direction:column;gap:6px;flex:1}
+nav button{all:unset;cursor:pointer;display:flex;align-items:center;gap:10px;padding:10px 14px;font-size:13px;color:#e6f0f6;border-radius:22px 0 0 22px}
+nav button:hover{background:#ffffff1c}
+nav button.on{background:var(--bg);color:var(--ink);font-weight:700}
+nav .ic{width:16px;text-align:center;font-size:13px}
+nav hr{border:0;border-top:1px solid #ffffff30;margin:6px 14px 6px 4px;width:calc(100% - 20px)}
+.sidefoot{padding:16px;font-size:11px;color:#b9d0dc}
+/* main */
+main{flex:1;min-width:0;display:flex;flex-direction:column}
+.top{background:var(--card);display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 20px;flex-wrap:wrap}
+.top h1{margin:0;font-size:22px}
+.top .sub{font-size:11px;color:var(--mu)}
+.search{display:flex;align-items:center;border:1.5px solid var(--ink);border-radius:20px;padding:4px 12px;background:#fff;gap:6px}
+.search input{border:0;outline:0;font:13px inherit;width:170px;background:transparent}
+.content{padding:12px;display:grid;gap:12px}
+.card{background:var(--card);border-radius:8px;padding:14px 16px}
+.card h3{margin:0 0 10px;font-size:15px}
+.card .hint{font-size:11px;color:var(--mu);font-weight:400}
+.head{display:flex;justify-content:space-between;align-items:baseline}
+/* overview */
+.ov{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.ovc{display:flex;align-items:center;gap:12px;border:1.5px solid var(--acc2);border-radius:12px;padding:12px;background:#f2f7fa}
+.ovc:nth-child(4){border-color:#e4b79d;background:#fbf3ee}
+.ico{width:38px;height:38px;border-radius:9px;background:#cfe9de;display:grid;place-items:center;font-size:18px;flex:none}
+.ovc:nth-child(2) .ico{background:#cfe9de}.ovc:nth-child(3) .ico{background:#cfe0ea}.ovc:nth-child(4) .ico{background:#f5d6c4}
+.ovc .n{font-size:20px;font-weight:800;line-height:1.1}
+.ovc .l{font-size:11px;color:var(--mu)}
+.ovc .d{font-size:10px;margin-top:2px}
+.up{color:var(--ok);font-weight:700}.down{color:var(--neg);font-weight:700}
+/* grid rows */
+.row2{display:grid;grid-template-columns:200px 1.2fr 1.1fr;gap:12px}
+.row3{display:grid;grid-template-columns:2fr 1.1fr;gap:12px}
+.row4{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.stack{display:grid;gap:12px}
+.users{text-align:left}
+.users .ib{width:40px;height:40px;border:1.5px solid var(--acc);border-radius:8px;background:#dbe9f1;display:grid;place-items:center;font-size:18px;margin:10px 0}
+.users .big{font-size:24px;font-weight:800}.users .l{font-size:11px;color:var(--mu)}
+.users .mini{margin-top:10px;font-size:11px;color:var(--mu);line-height:1.6}
+.donutw{display:flex;align-items:center;gap:20px}
+.donutw svg{width:130px;flex:none}
+.lg div{display:flex;align-items:center;gap:8px;font-size:12px;margin:10px 0}
+.lg i{width:22px;height:22px;border-radius:4px;display:inline-block;flex:none}
+.lg small{display:block;color:var(--mu);font-size:10px}
+.rank{display:grid;gap:9px}
+.rk{display:grid;grid-template-columns:44px 1fr 62px;align-items:center;gap:8px;font-size:11px;cursor:pointer}
+.rk .b{height:9px;border-radius:5px;background:var(--acc)}
+.rk.off .b{opacity:.35}.rk.sel{font-weight:800}
+.rk:hover .b{opacity:.8}
+svg text{font-family:inherit}
+.chart{width:100%;height:auto;display:block}
+.bar{cursor:pointer}.bar:hover{opacity:.8}
+.status .stat{display:flex;height:24px;border-radius:6px;overflow:hidden;margin:6px 0 8px}
+.stat div{display:flex;align-items:center;justify-content:center;color:#fff;font-size:11px;font-weight:700}
+.leg{display:flex;gap:12px;flex-wrap:wrap;font-size:11px;color:var(--mu)}
+.leg i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th,td{padding:7px 10px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+th:first-child,td:first-child{text-align:left;white-space:normal}
+thead th{background:#e5eff5;color:var(--ink)}
+.sel{background:#e9f2f7;font-weight:700}.na{color:#aab8c0}
+.note{font-size:10px;color:var(--mu);margin-top:8px;line-height:1.5}
+@media(max-width:1100px){.row2{grid-template-columns:1fr 1fr}.row2>.rankc{grid-column:1/-1}.row3,.row4{grid-template-columns:1fr}.ov{grid-template-columns:1fr 1fr}}
+@media(max-width:760px){.frame{flex-direction:column}aside{width:auto}.brand{border-radius:0;display:flex;align-items:center;gap:12px;text-align:left}.logo{margin:0}nav{flex-direction:row;flex-wrap:wrap;padding:8px}nav button{border-radius:18px}nav hr{display:none}.sidefoot{display:none}.row2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="frame">
+<aside>
+  <div class="brand"><div class="logo">G</div><b>GMM</b><small>Goiás em Movimento Municípios</small></div>
+  <nav id="nav"></nav>
+  <div class="sidefoot">Pagamentos atualizados em<br><b style="color:#fff">05/11/2026</b></div>
+</aside>
+<main>
+  <div class="top">
+    <div><h1 id="title">Painel de Métricas</h1><div class="sub">Conservação de Vias Urbanas · Diretoria de Planejamento · Gerência de Controle de Programas Especiais</div></div>
+    <label class="search">🔍<input id="q" placeholder="Filtrar métricas…" oninput="buildTable()"></label>
+  </div>
+  <div class="content">
+    <div class="card"><h3>Visão geral <span class="hint" id="ovp"></span></h3><div class="ov" id="ov"></div></div>
+
+    <div class="row2">
+      <div class="card users" id="users"></div>
+      <div class="card"><h3>Valor pago × contemplado <span class="hint" id="dp"></span></h3><div class="donutw" id="donut"></div></div>
+      <div class="card rankc"><h3>Ranking de anos por valor pago</h3><div class="rank" id="rank"></div></div>
+    </div>
+
+    <div class="row3">
+      <div class="card"><div class="head"><h3>Contemplado vs Pago</h3><span class="hint">R$ milhões · 2021–2026</span></div><svg class="chart" id="line" viewBox="0 0 640 260"></svg></div>
+      <div class="card status" id="status"></div>
+    </div>
+
+    <div class="row4">
+      <div class="card"><h3>Área pavimentada executada <span class="hint">milhões de m²</span></h3><svg class="chart" id="c3" viewBox="0 0 420 200"></svg></div>
+      <div class="card"><h3>Quantidade de aditivos</h3><svg class="chart" id="c5" viewBox="0 0 420 200"></svg></div>
+      <div class="card"><h3>Convênios / termos firmados</h3><svg class="chart" id="c4" viewBox="0 0 420 200"></svg></div>
+      <div class="card"><h3>Obras finalizadas</h3><svg class="chart" id="c6" viewBox="0 0 420 200"></svg></div>
+    </div>
+
+    <div class="card"><h3>Quadro completo por ano</h3><div class="tw"><table id="tbl"></table></div>
+      <div class="note">“–” = sem dado na planilha para o ano. As linhas de prestação de contas ficaram de fora porque a planilha tem erros (#REF!/#VALOR!) nesses campos. A situação das obras (em execução, a iniciar, licitação) só existe para 2026 na fonte.<br>Fonte: “painel de metricas.xlsx”, aba RESUMO, tabela “Relatório resumido anual”.</div></div>
+  </div>
+</main>
+</div>
+
+<script>
+const YEARS=[2021,2022,2023,2024,2025,2026];
+const N=null;
+const D={
+ convenios:{l:"Convênios / TCs firmados",u:"n",v:[100,109,28,2,2,2]},
+ execucoes:{l:"Execuções",u:"n",v:[2,123,42,98,109,148]},
+ contemplacoes:{l:"Contemplações",u:"n",v:[82,117,67,107,140,70]},
+ lotes:{l:"Lotes",u:"n",v:[18,26,15,15,21,19]},
+ vContemplado:{l:"Valor contemplado (convênio + aditivo)",u:"R",v:[107786076.98,158373383.32,86723710.87,136382482.91,276251692.27,122833225.84]},
+ vAditivos:{l:"Valor dos aditivos",u:"R",v:[-10620943.98,20596840.19,49197642.23,114305706.15,283654056.16,100409259.46]},
+ vPago:{l:"Valor pago (incluindo REF)",u:"R",v:[5355773.30,186732207.32,83651669.45,94311933.49,135701990.45,191252845.87]},
+ qAditivos:{l:"Quantidade de aditivos",u:"n",v:[32,229,236,177,310,159]},
+ contratos:{l:"Contratos firmados (lotes)",u:"n",v:[17,27,10,13,14,36]},
+ munContratos:{l:"Municípios com contratos firmados",u:"n",v:[70,118,44,64,84,200]},
+ obrasFin:{l:"Obras finalizadas",u:"n",v:[2,123,42,98,109,148]},
+ emExec:{l:"Obras em execução",u:"n",v:[N,N,N,N,N,24]},
+ aIniciar:{l:"Obras/serviços a serem iniciados",u:"n",v:[N,N,N,N,N,34]},
+ licConc:{l:"Licitação concluída (municípios)",u:"n",v:[N,N,N,N,N,3]},
+ licAnd:{l:"Licitação em andamento (municípios)",u:"n",v:[N,N,N,N,N,0]},
+ areaLic:{l:"Área a licitar/contratada (m²)",u:"m",v:[2707740.52,4486730.03,2080986.87,2119989.594,3898455.89,7309361.80]},
+ areaExec:{l:"Área pavimentada executada (m²)",u:"m",v:[98178.35,4690329.58,1782010.29,3710584.8686,4416415.62,5387021.10]},
+ lotesFin:{l:"Lotes finalizados (TRD)",u:"n",v:[1,2,21,14,22,15]}
+};
+const TOTAL={convenios:243,execucoes:522,contemplacoes:583,lotes:114,vContemplado:888350572.19,vAditivos:557542560.21,vPago:697006419.88,qAditivos:1143,contratos:117,munContratos:580,obrasFin:522,emExec:24,aIniciar:34,licConc:3,licAnd:0,areaLic:22603264.704,areaExec:20084539.8086,lotesFin:75};
+const GERAL={munConv:243,munNaoConv:3,munPC:239};
+
+const nf=new Intl.NumberFormat("pt-BR");
+const nf1=new Intl.NumberFormat("pt-BR",{minimumFractionDigits:1,maximumFractionDigits:1});
+const fmt={
+ n:v=>v==null?"–":nf.format(v),
+ R:v=>v==null?"–":(v<0?"-":"")+"R$ "+nf1.format(Math.abs(v)/1e6)+" mi",
+ m:v=>v==null?"–":nf.format(Math.round(v))+" m²"
+};
+const pct=v=>v==null||!isFinite(v)?"–":Math.round(v*100)+"%";
+let sel="all";
+const lab=()=>sel==="all"?"2021–2026":String(YEARS[sel]);
+const val=(k,i)=>i==="all"?TOTAL[k]:D[k].v[i];
+function pick(i){sel=i;render();}
+
+/* ---------- sidebar */
+function buildNav(){
+  const it=(t,ic,k)=>`<button class="${sel===k?"on":""}" onclick="pick(${JSON.stringify(k)})"><span class="ic">${ic}</span>${t}</button>`;
+  document.getElementById("nav").innerHTML=it("Dashboard","▦","all")+"<hr>"+YEARS.map((y,i)=>it(y,"◷",i)).join("");
+}
+
+/* ---------- overview */
+function delta(k){
+  if(sel==="all"||sel===0)return "&nbsp;";
+  const a=D[k].v[sel],b=D[k].v[sel-1];
+  if(a==null||b==null||b===0)return "&nbsp;";
+  const p=(a-b)/Math.abs(b);
+  return `<span class="${p>=0?"up":"down"}">${p>=0?"▲":"▼"} ${Math.abs(Math.round(p*100))}%</span> <span style="color:var(--mu)">vs ${YEARS[sel-1]}</span>`;
+}
+function buildOv(){
+  document.getElementById("ovp").textContent="· "+lab();
+  const c=[["📄","convenios","Convênios firmados"],["📦","lotes","Lotes"],["💰","vPago","Valor pago"],["🛣️","areaExec","Área executada"]];
+  document.getElementById("ov").innerHTML=c.map(([ic,k,l])=>`<div class="ovc"><div class="ico">${ic}</div><div><div class="n">${fmt[D[k].u](val(k,sel))}</div><div class="l">${l}</div><div class="d">${delta(k)}</div></div></div>`).join("");
+  document.getElementById("title").textContent=sel==="all"?"Painel de Métricas":"Painel de Métricas · "+YEARS[sel];
+}
+
+/* ---------- municípios */
+function buildUsers(){
+  document.getElementById("users").innerHTML=`<div class="head"><h3 style="margin:0">Municípios</h3></div>
+  <div class="ib">🏙️</div><div class="big">${GERAL.munConv}</div><div class="l">Municípios conveniados</div>
+  <div class="mini">Não conveniados: <b>${GERAL.munNaoConv}</b><br>Com prestação de contas: <b>${GERAL.munPC}</b><br>${sel==="all"?"Com contrato firmado: <b>"+nf.format(TOTAL.munContratos)+"</b>":"Com contrato em "+YEARS[sel]+": <b>"+fmt.n(D.munContratos.v[sel])+"</b>"}</div>`;
+}
+
+/* ---------- donut */
+function buildDonut(){
+  const pago=val("vPago",sel),cont=val("vContemplado",sel),r=pago/cont,v=Math.min(1,r);
+  const R=46,C=2*Math.PI*R;
+  document.getElementById("dp").textContent="· "+lab();
+  document.getElementById("donut").innerHTML=`<svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="${R}" fill="none" stroke="#a9c3d3" stroke-width="22"/>
+  <circle cx="60" cy="60" r="${R}" fill="none" stroke="#4f7a93" stroke-width="22" stroke-dasharray="${C*v} ${C}" transform="rotate(-90 60 60)"/>
+  <text x="60" y="66" text-anchor="middle" style="font-size:17px;font-weight:800;fill:#1d3f55">${pct(r)}</text></svg>
+  <div class="lg"><div><i style="background:#4f7a93"></i><span>Valor pago<small>${fmt.R(pago)}</small></span></div>
+  <div><i style="background:#a9c3d3"></i><span>Valor contemplado<small>${fmt.R(cont)}</small></span></div></div>`;
+}
+
+/* ---------- ranking */
+function buildRank(){
+  const arr=YEARS.map((y,i)=>({y,i,v:D.vPago.v[i]})).sort((a,b)=>b.v-a.v),max=arr[0].v;
+  document.getElementById("rank").innerHTML=arr.map(o=>`<div class="rk ${sel==="all"||sel===o.i?"sel":"off"}" onclick="pick(${o.i})"><span>${o.y}</span><div><div class="b" style="width:${o.v/max*100}%"></div></div><span>${fmt.R(o.v).replace("R$ ","")}</span></div>`).join("");
+}
+
+/* ---------- linha contemplado vs pago */
+function smooth(p){
+  let d=`M${p[0][0]},${p[0][1]}`;
+  for(let i=0;i<p.length-1;i++){
+    const p0=p[i-1]||p[i],p1=p[i],p2=p[i+1],p3=p[i+2]||p2;
+    d+=` C${p1[0]+(p2[0]-p0[0])/6},${p1[1]+(p2[1]-p0[1])/6} ${p2[0]-(p3[0]-p1[0])/6},${p2[1]-(p3[1]-p1[1])/6} ${p2[0]},${p2[1]}`;
+  }
+  return d;
+}
+function buildLine(){
+  const W=640,H=260,pl=44,pr=16,pt=48,pb=28,A=D.vContemplado.v.map(v=>v/1e6),B=D.vPago.v.map(v=>v/1e6);
+  const max=Math.ceil(Math.max(...A,...B)/50)*50,x=i=>pl+(W-pl-pr)*i/5,y=v=>pt+(H-pt-pb)*(1-v/max);
+  let s="";
+  for(let g=0;g<=4;g++){const v=max*g/4,yy=y(v);s+=`<line x1="${pl}" x2="${W-pr}" y1="${yy}" y2="${yy}" stroke="#dbe8ef" ${g?'stroke-dasharray="3 4"':''}/><text x="${pl-6}" y="${yy+4}" text-anchor="end" style="font-size:10px;fill:#6b8493">${Math.round(v)}</text>`;}
+  const pa=A.map((v,i)=>[x(i),y(v)]),pb_=B.map((v,i)=>[x(i),y(v)]);
+  s+=`<path d="${smooth(pb_)} L${x(5)},${y(0)} L${x(0)},${y(0)} Z" fill="#4f7a93" opacity=".15"/>`;
+  s+=`<path d="${smooth(pa)}" fill="none" stroke="#c8845f" stroke-width="2.5"/><path d="${smooth(pb_)}" fill="none" stroke="#3d7f66" stroke-width="2.5"/>`;
+  const iA=A.indexOf(Math.max(...A)),iB=B.indexOf(Math.max(...B));
+  const tag=(cx,cy,t,col)=>`<g><rect x="${cx-65}" y="${cy-26}" width="130" height="17" rx="4" fill="${col}"/><text x="${cx}" y="${cy-14}" text-anchor="middle" style="font-size:10px;font-weight:700;fill:#fff">${t}</text><path d="M${cx-4},${cy-9} L${cx+4},${cy-9} L${cx},${cy-4}Z" fill="${col}"/></g>`;
+  s+=tag(Math.min(Math.max(pa[iA][0],pl+66),W-pr-66),pa[iA][1],"Maior contemplado "+Math.round(A[iA]),"#c8845f");
+  s+=tag(Math.min(Math.max(pb_[iB][0],pl+66),W-pr-66),pb_[iB][1]+(iA===iB?32:0),"Maior pago "+Math.round(B[iB]),"#3d7f66");
+  YEARS.forEach((yr,i)=>{
+    const on=sel==="all"||sel===i;
+    s+=`<circle cx="${x(i)}" cy="${y(A[i])}" r="${sel===i?6:3.5}" fill="#c8845f" opacity="${on?1:.4}"/><circle cx="${x(i)}" cy="${y(B[i])}" r="${sel===i?6:3.5}" fill="#3d7f66" opacity="${on?1:.4}"/>`;
+    s+=`<rect x="${x(i)-30}" y="${pt}" width="60" height="${H-pt-pb}" fill="transparent" style="cursor:pointer" onclick="pick(${i})"><title>${yr}: contemplado ${fmt.R(D.vContemplado.v[i])} · pago ${fmt.R(D.vPago.v[i])}</title></rect>`;
+    s+=`<text x="${x(i)}" y="${H-8}" text-anchor="middle" style="font-size:11px;fill:#1d3f55;font-weight:${sel===i?800:400}">${yr}</text>`;
+  });
+  s+=`<circle cx="${pl+6}" cy="10" r="4" fill="#c8845f"/><text x="${pl+14}" y="14" style="font-size:10px;fill:#6b8493">Contemplado</text><circle cx="${pl+96}" cy="10" r="4" fill="#3d7f66"/><text x="${pl+104}" y="14" style="font-size:10px;fill:#6b8493">Pago</text>`;
+  document.getElementById("line").innerHTML=s;
+}
+
+/* ---------- situação das obras */
+function buildStatus(){
+  const el=document.getElementById("status");
+  const a=TOTAL.obrasFin,b=TOTAL.emExec,c=TOTAL.aIniciar,t=a+b+c;
+  const seg=(n,col)=>`<div style="width:${n/t*100}%;background:${col}">${n}</div>`;
+  const note=sel!=="all"&&sel!==5?`<div class="note" style="margin:0 0 8px">A situação atual só existe para 2026 na planilha. Em ${YEARS[sel]}: <b>${fmt.n(D.obrasFin.v[sel])}</b> obras finalizadas.</div>`:"";
+  el.innerHTML=`<h3>Situação das obras</h3>${note}<div class="stat">${seg(a,"#285572")}${seg(b,"#4f7a93")}${seg(c,"#a9c3d3")}</div>
+  <div class="leg"><span><i style="background:#285572"></i>Finalizadas (${nf.format(a)})</span><span><i style="background:#4f7a93"></i>Em execução (${b})</span><span><i style="background:#a9c3d3"></i>A iniciar (${c})</span></div>
+  <div style="margin-top:14px;font-size:12px;line-height:1.9">Licitação concluída: <b>${TOTAL.licConc}</b> municípios<br>Licitação em andamento: <b>${TOTAL.licAnd}</b> municípios<br>Valor pago por m² executado (${lab()}): <b>R$ ${nf1.format(val("vPago",sel)/val("areaExec",sel))}</b><br>Área executada ÷ contratada (${lab()}): <b>${pct(val("areaExec",sel)/val("areaLic",sel))}</b></div>`;
+}
+
+/* ---------- barras */
+function bars(id,key,{scale=1,color="#4f7a93"}={}){
+  const svg=document.getElementById(id),W=420,H=200,pl=34,pr=6,pt=20,pb=24;
+  const vals=D[key].v.map(v=>v==null?0:v/scale),max=Math.max(...vals,1)*1.15,iw=(W-pl-pr)/6,bw=iw*.55;
+  let s="";
+  for(let g=0;g<=3;g++){const yy=pt+(H-pt-pb)*(1-g/3);s+=`<line x1="${pl}" x2="${W-pr}" y1="${yy}" y2="${yy}" stroke="#dbe8ef"/><text x="${pl-4}" y="${yy+3}" text-anchor="end" style="font-size:9px;fill:#6b8493">${nf.format(Math.round(max*g/3*10)/10)}</text>`;}
+  YEARS.forEach((yr,i)=>{
+    const raw=D[key].v[i],v=vals[i],h=(H-pt-pb)*Math.max(v,0)/max,cx=pl+iw*i+iw/2,on=sel==="all"||sel===i;
+    s+=`<rect class="bar" x="${cx-bw/2}" y="${H-pb-h}" width="${bw}" height="${h}" rx="3" fill="${color}" opacity="${on?1:.3}" onclick="pick(${i})"><title>${yr}: ${fmt[D[key].u](raw)}</title></rect>`;
+    s+=`<text x="${cx}" y="${H-pb-h-4}" text-anchor="middle" style="font-size:9px;font-weight:700;fill:#1d3f55" opacity="${on?1:.4}">${raw==null?"":nf1.format(v).replace(",0","")}</text>`;
+    s+=`<text x="${cx}" y="${H-7}" text-anchor="middle" style="font-size:10px;fill:#1d3f55;font-weight:${sel===i?800:400}">${yr}</text>`;
+  });
+  svg.innerHTML=s;
+}
+
+/* ---------- tabela */
+function buildTable(){
+  const q=(document.getElementById("q").value||"").toLowerCase();
+  let h="<thead><tr><th>Métrica</th>"+YEARS.map((y,i)=>`<th class="${sel===i?"sel":""}">${y}</th>`).join("")+`<th class="${sel==="all"?"sel":""}">Total</th></tr></thead><tbody>`;
+  Object.keys(D).filter(k=>D[k].l.toLowerCase().includes(q)).forEach(k=>{
+    h+=`<tr><td>${D[k].l}</td>`+D[k].v.map((v,i)=>`<td class="${sel===i?"sel":""} ${v==null?"na":""}">${fmt[D[k].u](v)}</td>`).join("")+`<td class="${sel==="all"?"sel":""}"><b>${fmt[D[k].u](TOTAL[k])}</b></td></tr>`;
+  });
+  document.getElementById("tbl").innerHTML=h+"</tbody>";
+}
+
+function render(){
+  buildNav();buildOv();buildUsers();buildDonut();buildRank();buildLine();buildStatus();
+  bars("c3","areaExec",{scale:1e6});bars("c5","qAditivos");bars("c4","convenios",{color:"#285572"});bars("c6","obrasFin",{color:"#6f98ae"});
+  buildTable();
+}
+render();
+</script>
+</body>
+</html>
